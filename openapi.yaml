@@ -1,0 +1,92 @@
+openapi: 3.1.0
+info:
+  title: Acme Integrations Jira
+  version: 0.5.2
+  description: |
+    Internal HTTP API for the Acme ↔ Jira sync service. Two entry points:
+    - Acme calls `POST /v1/tickets` when a workflow needs a human in the loop.
+    - Jira calls `POST /webhook` when a ticket transitions or gets a comment.
+servers:
+  - url: https://jira.acmeworkflow.example/v1
+paths:
+  /tickets:
+    post:
+      summary: Open a Jira ticket for a paused workflow run
+      operationId: openTicket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenTicketRequest"
+      responses:
+        "201":
+          description: Ticket created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+        "409":
+          description: A ticket already exists for this run
+  /tickets/{ticketKey}/comment:
+    post:
+      summary: Add a comment to a Jira ticket (relayed from Acme run timeline)
+      operationId: commentOnTicket
+      parameters:
+        - in: path
+          name: ticketKey
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body: { type: string }
+                author: { type: string }
+      responses:
+        "204":
+          description: Comment posted
+  /webhook:
+    post:
+      summary: Inbound Jira webhook receiver
+      operationId: receiveWebhook
+      description: |
+        Verified via shared `JIRA_WEBHOOK_SECRET`. Events of interest:
+        `jira:issue_updated`, `comment_created`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Ack
+        "401":
+          description: Signature invalid
+components:
+  schemas:
+    OpenTicketRequest:
+      type: object
+      required: [runId, summary]
+      properties:
+        runId: { type: string }
+        summary: { type: string }
+        description: { type: string }
+        projectKey: { type: string }
+        assignee: { type: string }
+        fields:
+          type: object
+          additionalProperties: true
+    Ticket:
+      type: object
+      required: [key, runId, status]
+      properties:
+        key: { type: string, example: "OPS-1234" }
+        runId: { type: string }
+        status: { type: string }
+        url: { type: string }

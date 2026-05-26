@@ -1,0 +1,7 @@
+# Maps Acme workflow custom field names → Jira custom field ids.
+# Update these ids when the Jira project schema changes (admin → fields).
+priority: customfield_10031
+acme_run_id: customfield_10042
+acme_workflow_id: customfield_10043
+business_justification: customfield_10044
+estimated_impact: customfield_10045
