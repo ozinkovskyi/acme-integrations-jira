@@ -35,3 +35,7 @@ These are set by us directly, not via mapping:
 - `issuetype`
 
 If you put these in the Acme `fields` object they'll be ignored (and won't override the top-level values in the request).
+
+## Two-way assignee sync (planned)
+
+When the Jira ticket assignee changes, mirror that to the Acme run owner. Currently one-way (Acme → Jira via the optional `assignee` field). Tracked in OPS-2041.
