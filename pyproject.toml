@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "acme-integrations-jira"
-version = "0.5.2"
+version = "0.5.3"
 description = "Jira bidirectional sync integration for the Acme Workflow platform"
 authors = ["Acme Workflow <eng@acmeworkflow.example>"]
 license = "MIT"
